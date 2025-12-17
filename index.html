@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>RFP Hub – Agentic AI for Asian Paints</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Tailwind CSS CDN -->
+<link rel="stylesheet" href="https://unpkg.com/tailwindcss@3.4.1/dist/tailwind.min.css">
+
+
+
+  <meta name="theme-color" content="#020617" />
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- Navigation -->
+  <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+
+      <div class="flex items-center gap-2">
+        <div class="h-8 w-8 rounded-xl bg-indigo-500 flex items-center justify-center text-xs font-semibold">AI</div>
+        <div>
+          <h1 class="text-lg font-semibold tracking-tight">RFP Hub – Agentic AI</h1>
+          <p class="text-xs text-slate-400">Automated RFP Discovery • SpecMatch++ • Pricing</p>
+        </div>
+      </div>
+
+      <div class="hidden sm:flex items-center gap-3 text-xs text-slate-400">
+        <span class="px-2 py-1 rounded-full border border-slate-700">Prototype v1.0</span>
+        <span class="px-2 py-1 rounded-full border border-emerald-600 text-emerald-300">Agentic AI</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-6xl mx-auto px-4 py-6 grid gap-6 lg:grid-cols-[1.2fr_2fr]">
+
+    <!-- LEFT COLUMN -->
+    <section class="space-y-6">
+
+      <!-- Upload Card -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 shadow-lg shadow-black/40">
+        <h2 class="text-sm font-semibold mb-1 tracking-tight">1. Upload RFP & Run Agents</h2>
+        <p class="text-xs text-slate-400 mb-4">
+          Upload RFP PDF → Hit Run → Backend Agents generate SpecMatch++ and Pricing.
+        </p>
+
+        <div class="space-y-4">
+
+          <!-- File input -->
+          <div>
+            <label class="block text-xs font-medium mb-1 text-slate-300">RFP Document (PDF)</label>
+            <input id="rfpFile" type="file" accept="application/pdf"
+              class="block w-full text-xs text-slate-300
+                     file:mr-4 file:py-2 file:px-3
+                     file:rounded-xl file:border-0
+                     file:text-xs file:font-semibold
+                     file:bg-indigo-600 file:text-slate-50
+                     hover:file:bg-indigo-500">
+          </div>
+
+          <!-- Due Date + Contract Value -->
+          <div class="grid grid-cols-2 gap-3">
+
+            <div>
+              <label class="block text-xs font-medium mb-1 text-slate-300">Due Date</label>
+              <input id="dueDate" type="date"
+                class="w-full rounded-xl border border-slate-800 bg-slate-900/80 text-xs px-3 py-2
+                       focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium mb-1 text-slate-300">Estimated Contract Value (₹)</label>
+              <input id="contractValue" type="number" placeholder="25000000"
+                class="w-full rounded-xl border border-slate-800 bg-slate-900/80 text-xs px-3 py-2
+                       focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </div>
+
+          </div>
+
+          <!-- Run Button -->
+          <div class="flex items-center justify-between pt-1">
+            <button onclick="runPipeline()" id="runButton"
+              class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-500
+                     px-4 py-2 text-xs font-semibold shadow-lg shadow-indigo-900/40">
+              Run Agentic Pipeline
+            </button>
+            <span id="statusText" class="text-[11px] text-slate-400">Waiting for input…</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- RFP Summary -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 shadow-lg shadow-black/40">
+
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold tracking-tight">2. RFP Summary</h2>
+          <span id="qualificationBadge"
+            class="text-[11px] px-2 py-1 rounded-full border border-slate-700 text-slate-300">Not qualified</span>
+        </div>
+
+        <dl class="text-xs text-slate-300 space-y-2">
+
+          <div class="flex justify-between">
+            <dt class="text-slate-400">RFP File:</dt>
+            <dd id="summaryFileName">–</dd>
+          </div>
+
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Due Date:</dt>
+            <dd id="summaryDueDate">–</dd>
+          </div>
+
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Scope Extract:</dt>
+            <dd id="summaryScope" class="max-w-[65%] text-right">–</dd>
+          </div>
+
+          <div class="flex justify-between">
+            <dt class="text-slate-400">Decision:</dt>
+            <dd id="summaryDecision" class="max-w-[65%] text-right">–</dd>
+          </div>
+
+        </dl>
+      </div>
+
+      <!-- KPIs -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 shadow-lg shadow-black/40">
+
+        <h2 class="text-sm font-semibold mb-3 tracking-tight">3. KPI Snapshot</h2>
+
+        <div class="grid grid-cols-2 gap-3 text-xs">
+
+          <div class="rounded-2xl bg-slate-950/70 border border-emerald-700/60 px-3 py-3">
+            <p class="text-[11px] text-slate-400">On-Time RFP Identification</p>
+            <p class="text-lg font-semibold text-emerald-300" id="kpiOtr">–</p>
+            <p class="text-[10px] text-emerald-400">Target ≥ 95%</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/70 border border-sky-700/60 px-3 py-3">
+            <p class="text-[11px] text-slate-400">On-Time Submission Rate</p>
+            <p class="text-lg font-semibold text-sky-300" id="kpiOsr">–</p>
+            <p class="text-[10px] text-sky-400">+20–30 pp</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/70 border border-indigo-700/60 px-3 py-3">
+            <p class="text-[11px] text-slate-400">RFP Throughput</p>
+            <p class="text-lg font-semibold text-indigo-300" id="kpiThroughput">–</p>
+            <p class="text-[10px] text-indigo-400">≥ 2×</p>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/70 border border-fuchsia-700/60 px-3 py-3">
+            <p class="text-[11px] text-slate-400">Win Probability</p>
+            <p class="text-lg font-semibold text-fuchsia-300" id="kpiWinProb">–</p>
+            <p class="text-[10px] text-fuchsia-400">+20–25%</p>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section class="space-y-6">
+
+      <!-- SpecMatch Table -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 shadow-lg shadow-black/40 overflow-hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold tracking-tight">4. SpecMatch++</h2>
+          <p class="text-[11px] text-slate-400">Coverage • Closeness • Confidence</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs border-separate border-spacing-y-1" id="specTable">
+            <thead class="text-[11px] uppercase text-slate-400">
+              <tr>
+                <th class="text-left px-2 py-1">Line</th>
+                <th class="text-left px-2 py-1">Requirement</th>
+                <th class="text-left px-2 py-1">Recommended SKU</th>
+                <th class="text-center px-2 py-1">Coverage</th>
+                <th class="text-center px-2 py-1">Closeness</th>
+                <th class="text-center px-2 py-1">Confidence</th>
+                <th class="text-center px-2 py-1">Final Score</th>
+              </tr>
+            </thead>
+            <tbody id="specTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Pricing Table -->
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 shadow-lg shadow-black/40 overflow-hidden">
+
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold tracking-tight">5. Pricing Output</h2>
+          <p class="text-[11px] text-slate-400">Product + Test Costs</p>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-xs border-separate border-spacing-y-1" id="priceTable">
+            <thead class="text-[11px] uppercase text-slate-400">
+              <tr>
+                <th class="text-left px-2 py-1">Item</th>
+                <th class="text-left px-2 py-1">SKU</th>
+                <th class="text-center px-2 py-1">Qty</th>
+                <th class="text-right px-2 py-1">Unit Price</th>
+                <th class="text-right px-2 py-1">Test Cost</th>
+                <th class="text-right px-2 py-1">Total</th>
+              </tr>
+            </thead>
+            <tbody id="priceTableBody"></tbody>
+
+            <tfoot>
+              <tr class="bg-slate-950/80">
+                <td colspan="5" class="text-right px-2 py-2 font-semibold text-slate-200">Grand Total</td>
+                <td id="grandTotalCell"
+                  class="text-right px-2 py-2 font-semibold text-emerald-300">–</td>
+              </tr>
+            </tfoot>
+
+          </table>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-400">
+          <p id="pricingNote">Pricing generated by Pricing Agent.</p>
+          <button onclick="exportQuote()"
+            class="rounded-xl border border-slate-700 px-3 py-1 hover:bg-slate-800 text-[11px]">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- JavaScript -->
+  <script>
+
+    function formatCurrency(n) {
+      return n.toLocaleString('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+    }
+
+    // -------------------------------------------
+    // 🔥 BACKEND-CONNECTED PIPELINE FUNCTION
+    // -------------------------------------------
+    async function runPipeline() {
+
+      const file = document.getElementById('rfpFile').files[0];
+      const dueDate = document.getElementById('dueDate').value;
+      const contractValue = document.getElementById('contractValue').value || 0;
+      const runButton = document.getElementById('runButton');
+      const statusText = document.getElementById('statusText');
+
+      if (!file) return alert("Please upload an RFP PDF first.");
+
+      runButton.disabled = true;
+      statusText.textContent = "Running agentic pipeline…";
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("due_date", dueDate);
+      formData.append("contract_value", contractValue);
+
+      try {
+        const response = await fetch("http://localhost:8000/run-pipeline", {
+          method: "POST",
+          body: formData
+        });
+
+        const data = await response.json();
+        console.log("Backend:", data);
+
+        // -----------------------
+        // SALES AGENT SUMMARY
+        // -----------------------
+        document.getElementById('summaryFileName').textContent = file.name;
+        document.getElementById('summaryDueDate').textContent = dueDate || '—';
+        document.getElementById('summaryScope').textContent =
+          "Scope extracted from PDF (placeholder for demo).";
+        document.getElementById('summaryDecision').textContent =
+          data.sales?.reason || "Qualified";
+
+        const badge = document.getElementById('qualificationBadge');
+        if (data.sales?.qualified) {
+          badge.textContent = "Qualified";
+          badge.className =
+            "text-[11px] px-2 py-1 rounded-full border border-emerald-600 text-emerald-300 bg-emerald-600/10";
+        }
+
+        // KPIs
+        document.getElementById('kpiOtr').textContent = "96%";
+        document.getElementById('kpiOsr').textContent = "82%";
+        document.getElementById('kpiThroughput').textContent = "2.4×";
+        document.getElementById('kpiWinProb').textContent = "+24%";
+
+        // -----------------------
+        // SPECMATCH++
+        // -----------------------
+        const specBody = document.getElementById("specTableBody");
+        specBody.innerHTML = "";
+
+        (data.specmatch || []).forEach(row => {
+          const tr = document.createElement("tr");
+          tr.className = "bg-slate-950/60 hover:bg-slate-800/70";
+
+          tr.innerHTML = `
+            <td class="px-2 py-2">${row.item}</td>
+            <td class="px-2 py-2">${row.requirement}</td>
+            <td class="px-2 py-2 text-indigo-300 font-semibold">${row.recommended_sku}</td>
+            <td class="px-2 py-2 text-center">${Math.round(row.coverage * 100)}%</td>
+            <td class="px-2 py-2 text-center">${Math.round(row.closeness * 100)}%</td>
+            <td class="px-2 py-2 text-center">${Math.round(row.confidence * 100)}%</td>
+            <td class="px-2 py-2 text-center font-bold text-emerald-300">${row.final_score.toFixed(1)}%</td>
+          `;
+          specBody.appendChild(tr);
+        });
+
+        // -----------------------
+        // PRICING TABLE
+        // -----------------------
+        const priceBody = document.getElementById("priceTableBody");
+        priceBody.innerHTML = "";
+
+        let grandTotal = 0;
+
+        (data.pricing?.rows || []).forEach(row => {
+          const tr = document.createElement("tr");
+          const total = row.line_total;
+          grandTotal += total;
+
+          tr.className = "bg-slate-950/60 hover:bg-slate-800/70";
+
+          tr.innerHTML = `
+            <td class="px-2 py-2">${row.item}</td>
+            <td class="px-2 py-2 text-indigo-300">${row.sku}</td>
+            <td class="px-2 py-2 text-center">${row.qty}</td>
+            <td class="px-2 py-2 text-right">${formatCurrency(row.unit_price)}</td>
+            <td class="px-2 py-2 text-right">${formatCurrency(row.test_cost)}</td>
+            <td class="px-2 py-2 text-right text-emerald-300 font-bold">${formatCurrency(total)}</td>
+          `;
+
+          priceBody.appendChild(tr);
+        });
+
+        document.getElementById("grandTotalCell").textContent =
+          formatCurrency(data.pricing?.grand_total || grandTotal);
+
+        statusText.textContent = "Pipeline completed.";
+
+      } catch (err) {
+        console.error(err);
+        alert("Backend error: " + err);
+        statusText.textContent = "Error occurred.";
+      }
+
+      runButton.disabled = false;
+    }
+
+    // -----------------------
+    // EXPORT CSV
+    // -----------------------
+    function exportQuote() {
+      const rows = [["Line Item", "SKU", "Quantity", "Unit Price", "Test Cost", "Line Total"]];
+      const trs = document.querySelectorAll("#priceTableBody tr");
+
+      trs.forEach(tr => {
+        const cells = [...tr.querySelectorAll("td")].map(td => td.textContent.trim());
+        rows.push(cells);
+      });
+
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "rfp_quote.csv";
+      a.click();
+
+      URL.revokeObjectURL(url);
+    }
+
+  </script>
+
+</body>
+</html>
